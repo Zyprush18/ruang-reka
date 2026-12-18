@@ -1,0 +1,330 @@
+@import "tailwindcss";
+
+/* Palette: warm paper + ochre accent. No gradients, no neon. */
+:root {
+  --background: #f4f1ea;
+  --foreground: #17150f;
+  --card: #fbf9f4;
+  --card-foreground: #17150f;
+  --primary: #a8520c;
+  --primary-foreground: #fff8ee;
+  --secondary: #e8e3d6;
+  --secondary-foreground: #17150f;
+  --muted: #e8e3d6;
+  --muted-foreground: #6b675c;
+  --accent: #e8e3d6;
+  --accent-foreground: #17150f;
+  --destructive: #a3261b;
+  --destructive-foreground: #fff8ee;
+  --border: #d9d3c4;
+  --input: #d9d3c4;
+  --ring: #a8520c;
+  --radius: 0.75rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #14130f;
+    --foreground: #f2eee3;
+    --card: #1c1a15;
+    --card-foreground: #f2eee3;
+    --primary: #e09a52;
+    --primary-foreground: #1a1206;
+    --secondary: #26231c;
+    --secondary-foreground: #f2eee3;
+    --muted: #26231c;
+    --muted-foreground: #a8a294;
+    --accent: #26231c;
+    --accent-foreground: #f2eee3;
+    --destructive: #e0685c;
+    --destructive-foreground: #1a0d0b;
+    --border: #322e25;
+    --input: #322e25;
+    --ring: #e09a52;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-display: "Syne", "Arial Black", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Sembunyikan scrollbar native tanpa overflow:hidden (Lenis + ScrollTrigger tetap jalan) */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Vertical typography: reading bottom-up, no rotation hacks. */
+.rail-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* Lenis: jangan biarkan scroll-behavior ikut campur */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  animation: marquee 26s linear infinite;
+  will-change: transform;
+}
+
+/* Micro-interactions (transform/opacity/border-color only) */
+.magnetic {
+  display: inline-block;
+  will-change: transform;
+}
+
+.wipe-outline {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+.wipe-outline::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--primary);
+  transform: translateY(101%);
+  transition: transform 220ms var(--ease-out);
+}
+.wipe-outline:hover,
+.wipe-outline:focus-visible {
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+.wipe-outline:hover::before,
+.wipe-outline:focus-visible::before {
+  transform: translateY(0);
+}
+
+.card-lift {
+  transition: transform 250ms var(--ease-out);
+}
+.card-lift:hover {
+  transform: translateY(-4px);
+}
+
+.card-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid color-mix(in oklab, var(--primary) 65%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out);
+}
+.card-glow:hover::after {
+  opacity: 1;
+}
+
+.card-media {
+  transition: transform 300ms var(--ease-out);
+}
+.group:hover .card-media {
+  transform: scale(1.04);
+}
+
+.chip-pop {
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
+}
+.chip-pop:hover {
+  transform: scale(1.03);
+}
+
+.tag-pop {
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
+}
+.tag-pop:hover {
+  transform: scale(1.04);
+  border-color: color-mix(in oklab, var(--primary) 55%, transparent);
+}
+
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms var(--ease-out);
+}
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+html.menu-open {
+  overflow: hidden;
+}
+
+/* Right-edge dot indicator (closed state) */
+.dot-rail {
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+.dot-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+.dot-core {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--foreground);
+  opacity: 0.32;
+  transform: scale(1);
+  transition:
+    transform 220ms var(--ease-out),
+    opacity 220ms var(--ease-out),
+    background-color 220ms var(--ease-out);
+}
+.dot-btn:hover .dot-core {
+  opacity: 0.7;
+  transform: scale(1.25);
+}
+.dot-btn[data-active="true"] .dot-core {
+  opacity: 1;
+  background: var(--primary);
+  transform: scale(1.5);
+}
+.dot-ring {
+  position: absolute;
+  inset: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--primary);
+  opacity: 0;
+  transform: scale(0.55);
+  pointer-events: none;
+  transition:
+    transform 220ms var(--ease-out),
+    opacity 220ms var(--ease-out);
+}
+.dot-btn[data-active="true"] .dot-ring {
+  opacity: 1;
+  transform: scale(1);
+}
+/* Saat #contact (ink) memenuhi layar — dot non-aktif putih, dot aktif tetap primary */
+.dot-rail[data-dark="true"] .dot-btn:not([data-active="true"]) .dot-core {
+  background: #ffffff;
+  opacity: 0.8;
+}
+.dot-rail[data-dark="true"] .dot-btn:hover:not([data-active="true"]) .dot-core {
+  opacity: 1;
+}
+.dot-rail [data-progress] {
+  transition: color 220ms var(--ease-out);
+}
+.dot-rail[data-dark="true"] [data-progress] {
+  color: #ffffff;
+}
+
+#site-menu a[data-active="true"] .nav-label,
+#site-menu a[data-active="true"] .nav-no {
+  color: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  /* Tanpa pin GSAP, galeri tetap bisa digeser horizontal secara native */
+  #galeri {
+    overflow-x: auto;
+  }
+  /* #contact statis: tinggi mengikuti konten, circle default sudah penuh */
+  #contact {
+    height: auto;
+    min-height: 100svh;
+  }
+}
